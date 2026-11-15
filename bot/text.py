@@ -61,24 +61,23 @@ def welcome(name: str, shop: str, owner: bool) -> str:
     )
 
 
+def places(boxes: list[str]) -> str:
+    """Each place on its own line, bold and in capitals, so the eye lands on it first."""
+    return "\n".join(f"📍 <b>{esc(b)}</b>" for b in boxes)
+
+
 def search_result(query: str, kind: str, hits: list) -> str:
     """The plain-text answer (used when RESULT_STYLE=text, or if the picture cannot be made)."""
     if not hits:
         return f"По «{esc(query)}» ничего не найдено.\nЕсли товар новый, добавьте его в коробку."
     if len(hits) == 1:
         h = hits[0]
-        title = "Место" if len(h.boxes) == 1 else "Места"
-        numbers = " и ".join(f"<b>{esc(b)}</b>" for b in h.boxes)
-        return f"📦 {title} {numbers}\nАртикул <code>{h.article_code}</code>"
+        return f"{places(h.boxes)}\n\nАртикул <code>{h.article_code}</code>"
     head = f"Найдено: {articles_word(len(hits))}"
     if kind == "short":
         head += f" ({esc(query)})"
-    lines = [
-        f"📦 {'Место' if len(h.boxes) == 1 else 'Места'} "
-        f"{' и '.join(f'<b>{esc(b)}</b>' for b in h.boxes)} ← <code>{h.article_code}</code>"
-        for h in hits
-    ]
-    return head + "\n\n" + "\n".join(lines)
+    blocks = [f"{places(h.boxes)}\n<code>{h.article_code}</code>" for h in hits]
+    return head + "\n\n" + "\n\n".join(blocks)
 
 
 def search_caption(hits: list) -> str:

@@ -139,9 +139,9 @@ async def test_full_story(factory, db):
 
     # search by the last five digits and by two boxes
     reply = texts(await h.say(STAFF, "60301"))
-    assert "Место 32" in reply and "52660301" in reply
+    assert "📍 32" in reply and "52660301" in reply
     two = await h.say(STAFF, "58101")
-    assert "Места 5 и 32" in texts(two)
+    assert "📍 5\n📍 32" in texts(two)
     assert buttons(two) == []  # nothing pressable under a found result
     assert "ничего не найдено" in texts(await h.say(STAFF, "99999"))
     assert "Не похоже" in texts(await h.say(STAFF, "hello"))
@@ -159,7 +159,7 @@ async def test_full_story(factory, db):
     saved = await h.tap(STAFF, "save")
     assert "Добавлено в коробку 33: 3 артикула" in texts(saved)
     batch = next(b for b in buttons(saved) if b.startswith("undo:"))
-    assert "Место 33" in texts(await h.say(STAFF, "11111111"))
+    assert "📍 33" in texts(await h.say(STAFF, "11111111"))
     undone = await h.tap(STAFF, batch)
     assert "Отменено: 3 артикула" in texts(undone)
     assert any(n == "SendMessage" and p["chat_id"] == OWNER for n, p in undone)  # owner was told
@@ -185,7 +185,7 @@ async def test_full_story(factory, db):
     assert restore and restore[0].startswith("restore:")
     assert "только владельцу" in texts(await h.say(STAFF, "/export"))
     assert "Восстановлено" in texts(await h.tap(OWNER, restore[0]))
-    assert "Место 32" in texts(await h.say(STAFF, "52660301"))
+    assert "📍 32" in texts(await h.say(STAFF, "52660301"))
 
     # owner: gets in without a code, export arrives as a file, can block staff
     assert "вы в магазине" in texts(await h.say(OWNER, "/start"))
@@ -194,7 +194,7 @@ async def test_full_story(factory, db):
     await h.tap(OWNER, f"staff:{STAFF}")
     assert "Доступ закрыт" in texts(await h.say(STAFF, "60301"))
     await h.tap(OWNER, f"staff:{STAFF}")
-    assert "Место 32" in texts(await h.say(STAFF, "60301"))
+    assert "📍 32" in texts(await h.say(STAFF, "60301"))
 
 
 async def test_too_many_wrong_codes(factory, db):
