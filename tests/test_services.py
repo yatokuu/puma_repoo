@@ -108,3 +108,13 @@ async def test_import_real_excel_and_roundtrip(factory, db, tmp_path):
     assert len(pairs) == 521
     src = importer.read_workbook(DATA)
     assert pairs == {(box, art) for _, box, art in src.rows}
+
+
+def test_place_names_read_naturally():
+    from bot import text
+
+    assert text.place_name("ЗАЛ КОР 3") == "Зал_Склад коробка 3"
+    assert text.place_name("ЗАЛ СТ1 ПОЛКА 2") == "Зал_Склад стеллаж 1 полка 2"
+    assert text.place_name("РЯД 3 КОР 22") == "Склад 3 ряд коробка 22"
+    assert text.place_name("РЯД 1 СТЕНКА 7") == "Склад 1 ряд стенка 7"
+    assert text.place_name("32") == "32"

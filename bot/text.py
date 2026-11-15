@@ -1,5 +1,6 @@
 """Russian wording. Messages use Telegram HTML; anything typed by a person goes through esc()."""
 
+import re
 from html import escape as esc
 
 ASK_CODE = "Здравствуйте! Введите код магазина, чтобы продолжить."
@@ -61,9 +62,25 @@ def welcome(name: str, shop: str, owner: bool) -> str:
     )
 
 
+_PLACE_PATTERNS = (
+    (re.compile(r"ЗАЛ КОР (\d+)"), r"Зал_Склад коробка \1"),
+    (re.compile(r"ЗАЛ СТ(\d+) ПОЛКА (\d+)"), r"Зал_Склад стеллаж \1 полка \2"),
+    (re.compile(r"РЯД (\d+) КОР (\d+)"), r"Склад \1 ряд коробка \2"),
+    (re.compile(r"РЯД (\d+) СТЕНКА (\d+)"), r"Склад \1 ряд стенка \2"),
+)
+
+
+def place_name(label: str) -> str:
+    """Stored label -> how a person reads it: «Склад 3 ряд коробка 22». Unknown labels stay as is."""
+    for pattern, template in _PLACE_PATTERNS:
+        if pattern.fullmatch(label):
+            return pattern.sub(template, label)
+    return label
+
+
 def places(boxes: list[str]) -> str:
-    """Each place on its own line, bold and in capitals, so the eye lands on it first."""
-    return "\n".join(f"📍 <b>{esc(b)}</b>" for b in boxes)
+    """Each place on its own line, bold, so the eye lands on it first."""
+    return "\n".join(f"📍 <b>{esc(place_name(b))}</b>" for b in boxes)
 
 
 def search_result(query: str, kind: str, hits: list) -> str:
