@@ -14,11 +14,8 @@ PAGE_SIZE = 20  # box buttons per page (4 columns x 5 rows)
 def main_menu() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [
-                KeyboardButton(text=BTN_SEARCH),
-                KeyboardButton(text=BTN_ADD),
-                KeyboardButton(text=BTN_BOXES),
-            ]
+            [KeyboardButton(text=BTN_SEARCH)],  # full width: the button used in a rush
+            [KeyboardButton(text=BTN_BOXES), KeyboardButton(text=BTN_ADD)],
         ],
         resize_keyboard=True,
         is_persistent=True,
