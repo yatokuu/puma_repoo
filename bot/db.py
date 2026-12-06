@@ -28,6 +28,12 @@ async def init_db(engine: AsyncEngine) -> None:
     """Create the tables if they are missing (safe to run on every start)."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        if conn.dialect.name == "postgresql":
+            # Older databases have VARCHAR(8): widen it so 87305_брюки fits. Existing rows are kept.
+            for table in ("articles", "audit_events"):
+                await conn.execute(
+                    text(f"ALTER TABLE {table} ALTER COLUMN article_code TYPE VARCHAR(18)")
+                )
 
 
 async def acquire_single_instance(

@@ -24,7 +24,7 @@ class AddFlow(StatesGroup):
 
 
 PROMPT_ARTICLES = (
-    "Пришлите артикулы (5 цифр): один или список, каждый с новой строки. "
+    "Пришлите артикулы (5 цифр; если номер один у двух вещей, добавьте название: 87305_брюки): один или список, каждый с новой строки. "
     "Можно вставить сразу весь список."
 )
 
@@ -84,7 +84,7 @@ async def got_articles(message: Message, state: FSMContext, db, user) -> None:
     if invalid:
         shown = ", ".join(f"<code>{ru.esc(i)}</code>" for i in invalid[:10])
         await message.answer(
-            f"Это не артикулы (нужно 5 цифр): {shown}\nИсправьте и пришлите список ещё раз.",
+            f"Это не артикулы (нужно 5 цифр или 87305_брюки): {shown}\nИсправьте и пришлите список ещё раз.",
             reply_markup=kb.markup(kb.cancel_row()),
         )
         return

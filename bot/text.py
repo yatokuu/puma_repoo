@@ -8,8 +8,11 @@ BAD_CODE = "Код не найден. Проверьте и отправьте �
 TOO_MANY = "Слишком много попыток. Попробуйте через несколько минут."
 BLOCKED = "Доступ закрыт. Обратитесь к владельцу магазина."
 OWNER_ONLY = "Эта команда доступна только владельцу магазина."
-SEARCH_HINT = "Введите последние <b>5 цифр</b> артикула или все 8 цифр."
-NOT_DIGITS = "Не похоже на артикул. Введите 5 цифр (конец артикула) или все 8 цифр."
+SEARCH_HINT = "Введите последние <b>5 цифр</b> артикула или все 8 цифр. Если номер один у двух вещей, выберите нужную из списка."
+NOT_DIGITS = (
+    "Не похоже на артикул. Введите 5 цифр (конец артикула), все 8 цифр "
+    "или артикул с названием, например 87305_брюки."
+)
 CANCELLED = "Отменено."
 ERROR = "Что-то пошло не так. Попробуйте ещё раз."
 
@@ -95,6 +98,10 @@ def search_result(query: str, kind: str, hits: list) -> str:
         head += f" ({esc(query)})"
     blocks = [f"{places(h.boxes)}\n<code>{h.article_code}</code>" for h in hits]
     return head + "\n\n" + "\n\n".join(blocks)
+
+
+def pick_prompt(query: str, n: int) -> str:
+    return f"🔍 {articles_word(n)} с номером <code>{esc(query)}</code>. Выберите нужный:"
 
 
 def search_caption(hits: list) -> str:

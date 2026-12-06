@@ -53,6 +53,13 @@ def _width(text: str, size: int, weight: int, spacing: int = 0) -> float:
     return total + spacing * max(len(text) - 1, 0)
 
 
+def _fit(text: str, size: int, weight: int, max_width: float) -> int:
+    """Largest font size (up to `size`) at which the text still fits `max_width`."""
+    while size > 24 and _width(text, size, weight) > max_width:
+        size -= 2
+    return size
+
+
 def _draw(
     d: ImageDraw.ImageDraw,
     x: float,
@@ -145,14 +152,17 @@ def render(hits: list, query: str, kind: str) -> bytes:
             _number(
                 d, cx, y0 + 84 + (card_h - 84 - 100) / 2 + 260 * 0.36, hit.boxes, x1 - x0 - 80, 260
             )
-            _centered(d, cx, y1 - 52, hit.article_code, 76, 700, LINK)
+            _centered(d, cx, y1 - 52, hit.article_code, _fit(hit.article_code, 76, 700, x1 - x0 - 80), 700, LINK)
         else:
             lx = x0 + (SPLIT - x0) / 2  # centre of the box column
             _centered(d, lx, y0 + 62, label, 34, 600, LABEL, spacing=6)
             _number(d, lx, y1 - 40, hit.boxes, SPLIT - x0 - 60, 140)
             d.line((SPLIT, y0 + 44, SPLIT, y1 - 44), fill=EDGE, width=3)
             rx = (SPLIT + x1) / 2  # centre of the article column
-            _centered(d, rx, (y0 + y1) / 2 + 68 * 0.36, hit.article_code, 68, 700, LINK)
+            _centered(
+                d, rx, (y0 + y1) / 2 + 68 * 0.36, hit.article_code,
+                _fit(hit.article_code, 68, 700, x1 - SPLIT - 40), 700, LINK,
+            )
 
     buffer = BytesIO()
     img.save(buffer, "PNG")

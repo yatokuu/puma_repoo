@@ -42,6 +42,11 @@ def search_buttons(hits: list, query: str, kind: str) -> InlineKeyboardMarkup | 
     return markup([Btn(text="➕ Добавить в коробку", callback_data=add)])
 
 
+def article_picker(hits: list) -> InlineKeyboardMarkup:
+    """Several articles share the typed number: one button each, tap the one you mean."""
+    return markup(*[[Btn(text=h.article_code, callback_data=f"pk:{h.article_code}")] for h in hits])
+
+
 PICK_PAGE = 20  # articles per page in the removal picker (two per row)
 
 

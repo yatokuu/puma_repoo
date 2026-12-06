@@ -118,3 +118,27 @@ def test_place_names_read_naturally():
     assert text.place_name("РЯД 3 КОР 22") == "Склад 3 ряд коробка 22"
     assert text.place_name("РЯД 1 СТЕНКА 7") == "Склад 1 ряд стенка 7"
     assert text.place_name("32") == "32"
+
+
+def test_named_articles_are_told_apart_from_the_plain_number():
+    assert codes.normalize_article("87305_Брюки") == "87305_брюки"
+    assert codes.classify_query("87305_ШОРТЫ") == ("full", "87305_шорты")
+    assert codes.classify_query("87305") == ("short", "87305")
+    assert codes.short_code("87305_брюки") == "87305"
+    assert codes.short_code("52660301") == "60301"
+    assert codes.normalize_article("87305_123") == "87305123"  # no letter: just separators
+    assert codes.parse_articles("87305\n87305_брюки, bad_name") == (
+        ["87305", "87305_брюки"],
+        ["bad_name"],
+    )
+
+
+async def test_one_number_two_garments(db):
+    await services.add_to_box(db, 1, ["87305", "87305_брюки", "87305_шорты"], "7")
+    kind, hits = await services.search(db, "87305")
+    assert kind == "short" and [h.article_code for h in hits] == ["87305", "87305_брюки", "87305_шорты"]
+    _, one = await services.search(db, "87305_шорты")
+    assert [h.article_code for h in one] == ["87305_шорты"]
+    hit = await services.get_article(db, "87305")
+    assert hit is not None and hit.article_code == "87305" and hit.boxes == ["7"]
+    assert await services.get_article(db, "00000") is None

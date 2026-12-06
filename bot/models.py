@@ -48,8 +48,8 @@ class Article(Base):
     __table_args__ = (Index("ix_articles_short", "short_code"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    article_code: Mapped[str] = mapped_column(String(8), unique=True)  # text, never a number
-    short_code: Mapped[str] = mapped_column(String(5))  # last five digits; NOT unique
+    article_code: Mapped[str] = mapped_column(String(18), unique=True)  # text: 8 or 5 digits, or 5 digits_name
+    short_code: Mapped[str] = mapped_column(String(5))  # last five digits (first five if named); NOT unique
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     boxes: Mapped[list["BoxAssignment"]] = relationship(back_populates="article")
@@ -81,7 +81,7 @@ class AuditEvent(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.telegram_id"))
     action: Mapped[str] = mapped_column(String(10))  # remove | undo
-    article_code: Mapped[str] = mapped_column(String(8))
+    article_code: Mapped[str] = mapped_column(String(18))
     box_label: Mapped[str] = mapped_column(String(20))
     batch_id: Mapped[str | None] = mapped_column(String(36), default=None)
     restored_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)

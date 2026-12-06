@@ -34,7 +34,14 @@ async def free_text(message: Message, state: FSMContext, db, user, settings: Set
         else:
             await message.answer(ru.NOT_DIGITS, reply_markup=kb.main_menu())
         return
-    digits = codes.strip_separators(query)
+    digits = codes.classify_query(query)[1]
+    if kind == "short" and len(hits) > 1:  # one number, several garments: ask which one
+        await message.answer(ru.pick_prompt(digits, len(hits)), reply_markup=kb.article_picker(hits))
+        return
+    await reply_hits(message, hits, digits, kind, settings)
+
+
+async def reply_hits(message: Message, hits: list, digits: str, kind: str, settings: Settings) -> None:
     if hits and settings.result_style == "image":
         try:
             png = await asyncio.to_thread(card.render, hits, digits, kind)
@@ -50,6 +57,17 @@ async def free_text(message: Message, state: FSMContext, db, user, settings: Set
         ru.search_result(digits, kind, hits),
         reply_markup=kb.search_buttons(hits, digits, kind) or kb.main_menu(),
     )
+
+
+@router.callback_query(F.data.startswith("pk:"))
+async def pick_article(cb: CallbackQuery, db, settings: Settings) -> None:
+    code = cb.data.split(":", 1)[1]
+    hit = await services.get_article(db, code)
+    await done(cb)
+    if hit is None:
+        await cb.message.answer("Такого артикула уже нет.", reply_markup=kb.main_menu())
+        return
+    await reply_hits(cb.message, [hit], code, "full", settings)
 
 
 @router.callback_query(F.data.startswith("rmc:"))

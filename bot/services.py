@@ -106,7 +106,7 @@ async def search(db: AsyncSession, raw_query: str) -> tuple[codes.QueryKind, lis
     try:
         kind, digits = codes.classify_query(raw_query)
     except codes.InvalidQuery:
-        raise DomainError("Введите 5 или 8 цифр артикула.") from None
+        raise DomainError("Введите 5 или 8 цифр артикула, или артикул вида 87305_брюки.") from None
     column = Article.short_code if kind == "short" else Article.article_code
     stmt = (
         select(Article)
@@ -120,6 +120,16 @@ async def search(db: AsyncSession, raw_query: str) -> tuple[codes.QueryKind, lis
         for a in await db.scalars(stmt)
     ]
     return kind, hits
+
+
+async def get_article(db: AsyncSession, article_code: str) -> ArticleHit | None:
+    """One article by its exact code (for a tap in the list of articles that share a number)."""
+    a = await db.scalar(
+        select(Article).where(Article.article_code == article_code).options(selectinload(Article.boxes))
+    )
+    if a is None:
+        return None
+    return ArticleHit(a.article_code, sorted({b.box_label for b in a.boxes}, key=codes.natural_key))
 
 
 async def list_boxes(db: AsyncSession) -> list[tuple[str, int]]:
@@ -216,7 +226,7 @@ async def add_to_box(
         raise DomainError("Название места: до 20 знаков, буквы, цифры, пробел или дефис.")
     valid = list(dict.fromkeys(articles))
     if not valid or any(codes.normalize_article(a) != a for a in valid):
-        raise DomainError("Артикул: 5 цифр (или 8).")
+        raise DomainError("Артикул: 5 цифр (или 8), либо 5 цифр с названием: 87305_брюки.")
     if len(valid) > MAX_BATCH:
         raise DomainError(f"Не больше {MAX_BATCH} артикулов за раз.")
 
